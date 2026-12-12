@@ -1,1 +1,6 @@
-{ "functions": { "api/*.js": { "maxDuration": 60 } } }
+{
+  "buildCommand": "node build.js",
+  "outputDirectory": "public",
+  "installCommand": "",
+  "functions": { "api/*.js": { "maxDuration": 60 } }
+}
