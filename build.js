@@ -20,49 +20,52 @@ async function q(params) {
   return { url, rows: [], failed: true };
 }
 
-// كل المنتجات الزراعية والغذائية (204 بندًا، الفصول 01–24) بخمس طلبات فقط
-async function bulk() {
-  const KEY = process.env.COMTRADE_KEY; if (!KEY) { console.log('bulk skipped: no key'); return; }
-  const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
-  const H = Object.keys(AR.headings);
-  const KB = [...K, 'cmdCode'];
-  async function qb(params) {
-    const url = 'https://comtradeapi.un.org/data/v1/get/C/A/HS?' + new URLSearchParams({ ...params, cmdCode: H.join(','), partner2Code: 0, customsCode: 'C00', motCode: 0 });
-    for (let i = 0; i < 6; i++) {
-      try {
-        const r = await fetch(url, { headers: { 'Ocp-Apim-Subscription-Key': KEY }, signal: AbortSignal.timeout(110000) });
-        const j = await r.json();
-        if (j && Array.isArray(j.data)) return j.data.map(x => Object.fromEntries(KB.map(k => [k, x[k] ?? null])));
-      } catch (e) {}
-      await sleep(3000);
-    }
-    return null;
+// كل المنتجات: البنود (HS4) والمنتجات التفصيلية (HS6) بطلبات مجمّعة
+const KB = ['reporterCode','partnerCode','refYear','primaryValue','netWgt','isNetWgtEstimated','cmdCode'];
+const P = {
+  jo_imp: { reporterCode: 400, period: '2020,2021,2022,2023,2024', flowCode: 'M' },
+  to_jo: { partnerCode: 400, period: '2023,2024', flowCode: 'X' },
+  eg_exp: { reporterCode: 818, period: '2023,2024', flowCode: 'X' },
+  world_exp: { partnerCode: 0, period: 2024, flowCode: 'X' },
+  world_imp: { partnerCode: 0, period: 2024, flowCode: 'M' },
+};
+async function qb(codes, params) {
+  const KEY = process.env.COMTRADE_KEY;
+  const url = 'https://comtradeapi.un.org/data/v1/get/C/A/HS?' + new URLSearchParams({ ...params, cmdCode: codes.join(','), partner2Code: 0, customsCode: 'C00', motCode: 0 });
+  for (let i = 0; i < 6; i++) {
+    try {
+      const r = await fetch(url, { headers: { 'Ocp-Apim-Subscription-Key': KEY }, signal: AbortSignal.timeout(110000) });
+      const j = await r.json();
+      if (j && Array.isArray(j.data)) return j.data.map(x => Object.fromEntries(KB.map(k => [k, x[k] ?? null])));
+    } catch (e) {}
+    await sleep(3000);
   }
-  const P = {
-    jo_imp: { reporterCode: 400, period: '2020,2021,2022,2023,2024', flowCode: 'M' },
-    to_jo: { partnerCode: 400, period: '2023,2024', flowCode: 'X' },
-    eg_exp: { reporterCode: 818, period: '2023,2024', flowCode: 'X' },
-    world_exp: { partnerCode: 0, period: 2024, flowCode: 'X' },
-    world_imp: { partnerCode: 0, period: 2024, flowCode: 'M' },
-  };
-  const R = {};
-  for (const [k, p] of Object.entries(P)) { R[k] = await qb(p); console.log('bulk', k, R[k] ? R[k].length : 'FAILED'); if (!R[k]) return; await sleep(1500); }
+  return null;
+}
+// يجلب كل الأكواد على دفعات (150 كودًا في الطلب) ويكتب ملفًا لكل كود
+async function level(codes, names, parentOf) {
+  const R = {}; for (const k in P) R[k] = [];
+  for (let i = 0; i < codes.length; i += 150) {
+    const part = codes.slice(i, i + 150);
+    for (const [k, p] of Object.entries(P)) {
+      const rows = await qb(part, p); if (!rows) { console.log('FAILED', k, i); return null; }
+      R[k].push(...rows); await sleep(1200);
+    }
+  }
   const pub = (p, h) => 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?' + new URLSearchParams({ ...p, cmdCode: h });
-  const items = []; const now = new Date().toISOString();
-  for (const h of H) {
+  const by = {}; for (const k in R) for (const r of R[k]) { const c = r.cmdCode; delete r.cmdCode; ((by[c] ??= {})[k] ??= []).push(r); }
+  const now = new Date().toISOString(); const items = [];
+  for (const h of codes) {
     const out = { hs: h, fetchedAt: now };
     for (const [k, p] of Object.entries(P)) {
-      const rows = R[k].filter(r => r.cmdCode === h).map(({ cmdCode, ...r }) => r);
       const urls = String(p.period).split(',').map(y => pub({ ...p, period: y }, h));
-      out[k] = { url: urls[urls.length - 1], urls, rows };
+      out[k] = { url: urls[urls.length - 1], urls, rows: (by[h] && by[h][k]) || [] };
     }
     fs.writeFileSync(`public/data/p-${h}.json`, JSON.stringify(out));
     const t = out.jo_imp.rows.filter(r => r.refYear == 2024 && r.partnerCode === 0);
-    items.push({ h, c: h.slice(0, 2), ar: AR.headings[h], v: t.reduce((a, r) => a + (r.primaryValue || 0), 0), w: t.reduce((a, r) => a + (r.netWgt || 0), 0), e: t.some(r => r.isNetWgtEstimated) });
+    items.push({ h, c: h.slice(0, 2), p: parentOf(h), ar: names[h], v: t.reduce((a, r) => a + (r.primaryValue || 0), 0), w: t.reduce((a, r) => a + (r.netWgt || 0), 0), e: t.some(r => r.isNetWgtEstimated), u: out.jo_imp.urls[4] });
   }
-  items.sort((a, b) => a.c.localeCompare(b.c) || b.v - a.v);
-  fs.writeFileSync('public/data/catalog.json', JSON.stringify({ fetchedAt: now, chapters: AR.chapters, items }));
-  console.log('catalog', items.length);
+  return items.sort((a, b) => a.h.localeCompare(b.h)).sort((a, b) => a.p.localeCompare(b.p) || b.v - a.v);
 }
 
 (async () => {
@@ -71,26 +74,16 @@ async function bulk() {
   if (fs.existsSync('patch.json')) for (const [a, b] of JSON.parse(fs.readFileSync('patch.json', 'utf8'))) html = html.split(a).join(b);
   fs.writeFileSync('public/index.html', html);
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
-  const sum = { fetchedAt: new Date().toISOString(), items: {} }; let sf = false;
-  for (const hs of HS) {
-    const jobs = {
-      world_exp: [{ period: 2024, partnerCode: 0, flowCode: 'X', cmdCode: hs }],
-      world_imp: [{ period: 2024, partnerCode: 0, flowCode: 'M', cmdCode: hs }],
-      jo_imp: [2020,2021,2022,2023,2024].map(y => ({ reporterCode: 400, period: y, flowCode: 'M', cmdCode: hs })),
-      to_jo: [2023,2024].map(y => ({ partnerCode: 400, period: y, flowCode: 'X', cmdCode: hs })),
-      eg_exp: [2023,2024].map(y => ({ reporterCode: 818, period: y, flowCode: 'X', cmdCode: hs })),
-    };
-    const out = { hs, fetchedAt: new Date().toISOString() }; let failed = false;
-    for (const [key, list] of Object.entries(jobs)) {
-      const urls = []; let rows = [];
-      for (const p of list) { const r = await q(p); urls.push(r.url); rows = rows.concat(r.rows); if (r.failed) failed = true; await sleep(process.env.COMTRADE_KEY ? 300 : 1100); }
-      out[key] = { url: urls[urls.length - 1], urls, rows };
-    }
-    if (!failed) fs.writeFileSync(`public/data/p-${hs}.json`, JSON.stringify(out));
-    const jo = out.jo_imp.rows.filter(r => r.refYear == 2024 && r.partnerCode === 0);
-    sum.items[hs] = { url: out.jo_imp.urls[4], rows: jo }; if (failed) sf = true;
-    console.log(hs, failed ? 'FAILED' : 'ok');
-  }
-  if (!sf) fs.writeFileSync('public/data/summary.json', JSON.stringify(sum));
-  await bulk();
+  if (!process.env.COMTRADE_KEY) { console.log('no COMTRADE_KEY: product data not built'); return; }
+  const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
+  const items = await level(Object.keys(AR.headings), AR.headings, h => h.slice(0, 2));
+  const subs = await level(Object.keys(AR.products), AR.products, h => h.slice(0, 4));
+  if (!items || !subs) { console.log('BUILD DATA FAILED'); process.exit(1); }
+  const now = new Date().toISOString();
+  const strip = l => l.map(({ u, ...x }) => x);
+  fs.writeFileSync('public/data/catalog.json', JSON.stringify({ fetchedAt: now, chapters: AR.chapters, items: strip(items), subs: strip(subs) }));
+  const sum = { fetchedAt: now, items: {} };
+  for (const x of subs.filter(x => HS.includes(x.h))) sum.items[x.h] = { url: x.u, rows: [{ partnerCode: 0, refYear: 2024, primaryValue: x.v, netWgt: x.w, isNetWgtEstimated: x.e }] };
+  fs.writeFileSync('public/data/summary.json', JSON.stringify(sum));
+  console.log('catalog', items.length, 'products', subs.length);
 })();
