@@ -5,7 +5,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const all = await readAll('rfq/', 100);
-      res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
+      res.setHeader('Cache-Control', 's-maxage=10, stale-while-revalidate=30');
       return res.status(200).json({ items: all.map(r => Object.fromEntries(PUB.map(k => [k, r[k]]))) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
