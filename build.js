@@ -19,6 +19,52 @@ async function q(params) {
   }
   return { url, rows: [], failed: true };
 }
+
+// كل المنتجات الزراعية والغذائية (204 بندًا، الفصول 01–24) بخمس طلبات فقط
+async function bulk() {
+  const KEY = process.env.COMTRADE_KEY; if (!KEY) { console.log('bulk skipped: no key'); return; }
+  const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
+  const H = Object.keys(AR.headings);
+  const KB = [...K, 'cmdCode'];
+  async function qb(params) {
+    const url = 'https://comtradeapi.un.org/data/v1/get/C/A/HS?' + new URLSearchParams({ ...params, cmdCode: H.join(','), partner2Code: 0, customsCode: 'C00', motCode: 0 });
+    for (let i = 0; i < 6; i++) {
+      try {
+        const r = await fetch(url, { headers: { 'Ocp-Apim-Subscription-Key': KEY }, signal: AbortSignal.timeout(110000) });
+        const j = await r.json();
+        if (j && Array.isArray(j.data)) return j.data.map(x => Object.fromEntries(KB.map(k => [k, x[k] ?? null])));
+      } catch (e) {}
+      await sleep(3000);
+    }
+    return null;
+  }
+  const P = {
+    jo_imp: { reporterCode: 400, period: '2020,2021,2022,2023,2024', flowCode: 'M' },
+    to_jo: { partnerCode: 400, period: '2023,2024', flowCode: 'X' },
+    eg_exp: { reporterCode: 818, period: '2023,2024', flowCode: 'X' },
+    world_exp: { partnerCode: 0, period: 2024, flowCode: 'X' },
+    world_imp: { partnerCode: 0, period: 2024, flowCode: 'M' },
+  };
+  const R = {};
+  for (const [k, p] of Object.entries(P)) { R[k] = await qb(p); console.log('bulk', k, R[k] ? R[k].length : 'FAILED'); if (!R[k]) return; await sleep(1500); }
+  const pub = (p, h) => 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?' + new URLSearchParams({ ...p, cmdCode: h });
+  const items = []; const now = new Date().toISOString();
+  for (const h of H) {
+    const out = { hs: h, fetchedAt: now };
+    for (const [k, p] of Object.entries(P)) {
+      const rows = R[k].filter(r => r.cmdCode === h).map(({ cmdCode, ...r }) => r);
+      const urls = String(p.period).split(',').map(y => pub({ ...p, period: y }, h));
+      out[k] = { url: urls[urls.length - 1], urls, rows };
+    }
+    fs.writeFileSync(`public/data/p-${h}.json`, JSON.stringify(out));
+    const t = out.jo_imp.rows.filter(r => r.refYear == 2024 && r.partnerCode === 0);
+    items.push({ h, c: h.slice(0, 2), ar: AR.headings[h], v: t.reduce((a, r) => a + (r.primaryValue || 0), 0), w: t.reduce((a, r) => a + (r.netWgt || 0), 0), e: t.some(r => r.isNetWgtEstimated) });
+  }
+  items.sort((a, b) => a.c.localeCompare(b.c) || b.v - a.v);
+  fs.writeFileSync('public/data/catalog.json', JSON.stringify({ fetchedAt: now, chapters: AR.chapters, items }));
+  console.log('catalog', items.length);
+}
+
 (async () => {
   fs.mkdirSync('public/data', { recursive: true });
   let html = fs.readFileSync('index.html', 'utf8');
@@ -46,4 +92,5 @@ async function q(params) {
     console.log(hs, failed ? 'FAILED' : 'ok');
   }
   if (!sf) fs.writeFileSync('public/data/summary.json', JSON.stringify(sum));
+  await bulk();
 })();
