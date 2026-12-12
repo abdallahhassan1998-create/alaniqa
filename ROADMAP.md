@@ -16,6 +16,7 @@
 ✅ api.data.gov (FDA + USDA FAS + Census) → متغير DATA_GOV_KEY
 ✅ USDA NASS → متغير NASS_KEY
 ✅ UN Comtrade (500 طلب/يوم، 100 ألف سجل/طلب) → متغير COMTRADE_KEY
+⚠️ مع المفتاح: أضف partner2Code=0 &customsCode=C00 &motCode=0 وإلا تتكرر الأرقام ×8
 ⬜ ربط بلا مفتاح: FAOSTAT، البنك الدولي، Eurostat، أسعار الاتحاد الأوروبي، RASFF
 ⬜ بيانات الشحنات بأسماء الشركات (مدفوع، لاحقًا)
 

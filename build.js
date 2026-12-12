@@ -5,7 +5,7 @@ const K = ['reporterCode','partnerCode','refYear','primaryValue','netWgt','qty',
 const HS = ['121410','121490','121300','100390','100590','230400','230230'];
 async function q(params) {
   const KEY = process.env.COMTRADE_KEY;
-  const url = (KEY ? 'https://comtradeapi.un.org/data/v1/get/C/A/HS?' : 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?') + new URLSearchParams(params);
+  const url = (KEY ? 'https://comtradeapi.un.org/data/v1/get/C/A/HS?' : 'https://comtradeapi.un.org/public/v1/preview/C/A/HS?') + new URLSearchParams(KEY ? { ...params, partner2Code: 0, customsCode: 'C00', motCode: 0 } : params);
   const H = KEY ? { 'Ocp-Apim-Subscription-Key': KEY } : {};
   for (let i = 0; i < 8; i++) {
     let wait = 1500;
