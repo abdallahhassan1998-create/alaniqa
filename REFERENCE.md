@@ -12,8 +12,14 @@
 - catalog.json: chapters + items (البنود) + subs (المنتجات، الحقل p = البند الأب).
 - summary.json: إجماليات الأعلاف السبعة لصفحة السوق.
 
+## الطلبات والعروض
+- api/rfq.js (POST إنشاء، GET لوحة عامة بلا اسم ولا هاتف)، api/offer.js، api/admin.js (رأس x-admin-key).
+- التخزين: Vercel Blob خاص alaniqa-requests؛ المسارات rfq/{id}.json و offers/{rfq}/{id}.json.
+- النشر التجريبي (preview) يكتب في test/ فلا تختلط طلبات الاختبار بالحقيقية.
+- WA في index.html فارغ = أزرار واتساب مخفية.
+
 ## المفاتيح (متغيرات بيئة في Vercel فقط)
-- COMTRADE_KEY، DATA_GOV_KEY، NASS_KEY. لا تُكتب في الكود.
+- COMTRADE_KEY، DATA_GOV_KEY، NASS_KEY، ADMIN_KEY، BLOB_READ_WRITE_TOKEN. لا تُكتب في الكود.
 
 ## قواعد لا تُكسر
 - طلبات Comtrade بالمفتاح: أضف partner2Code=0 و customsCode=C00 و motCode=0، وإلا تتكرر الأرقام ×8.
