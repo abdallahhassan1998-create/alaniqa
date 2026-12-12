@@ -37,6 +37,7 @@ async function qb(codes, params) {
       const r = await fetch(url, { headers: { 'Ocp-Apim-Subscription-Key': KEY }, signal: AbortSignal.timeout(110000) });
       const j = await r.json();
       if (j && Array.isArray(j.data)) return j.data.map(x => Object.fromEntries(KB.map(k => [k, x[k] ?? null])));
+      if (j && j.statusCode === 403) { console.log('QUOTA:', j.message); return null; }
     } catch (e) {}
     await sleep(3000);
   }
@@ -68,17 +69,34 @@ async function level(codes, names, parentOf) {
   return items.sort((a, b) => a.h.localeCompare(b.h)).sort((a, b) => a.p.localeCompare(b.p) || b.v - a.v);
 }
 
+// نسخ البيانات من الموقع المنشور بدل استهلاك حد المفتاح اليومي
+const LIVE = 'https://alaniqa.vercel.app/data/';
+async function mirror() {
+  const get = async f => { for (let i = 0; i < 4; i++) { try { const r = await fetch(LIVE + f, { signal: AbortSignal.timeout(30000) }); if (r.ok) return await r.text(); } catch (e) {} await sleep(1000); } return null; };
+  const cat = await get('catalog.json'); if (!cat) return false;
+  const c = JSON.parse(cat); const files = ['catalog.json', 'summary.json', ...c.items.concat(c.subs).map(x => `p-${x.h}.json`)];
+  let ok = 0;
+  for (let i = 0; i < files.length; i += 25) {
+    const res = await Promise.all(files.slice(i, i + 25).map(async f => { const t = f === 'catalog.json' ? cat : await get(f); if (t) { fs.writeFileSync('public/data/' + f, t); return 1 } return 0; }));
+    ok += res.reduce((a, b) => a + b, 0);
+  }
+  console.log('mirrored', ok, 'of', files.length);
+  return ok === files.length;
+}
+
 (async () => {
   fs.mkdirSync('public/data', { recursive: true });
   let html = fs.readFileSync('index.html', 'utf8');
   if (fs.existsSync('patch.json')) for (const [a, b] of JSON.parse(fs.readFileSync('patch.json', 'utf8'))) html = html.split(a).join(b);
   fs.writeFileSync('public/index.html', html);
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
-  if (!process.env.COMTRADE_KEY) { console.log('no COMTRADE_KEY: product data not built'); return; }
+  // التحديث من المصدر فقط عند DATA_REFRESH=1، وإلا نسخ من الموقع المنشور
+  if (process.env.DATA_REFRESH !== '1' || !process.env.COMTRADE_KEY) { if (await mirror()) return; console.log('mirror failed, fetching from source'); }
+  if (!process.env.COMTRADE_KEY) { console.log('no COMTRADE_KEY: product data not built'); process.exit(1); }
   const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
   const items = await level(Object.keys(AR.headings), AR.headings, h => h.slice(0, 2));
   const subs = await level(Object.keys(AR.products), AR.products, h => h.slice(0, 4));
-  if (!items || !subs) { console.log('BUILD DATA FAILED'); process.exit(1); }
+  if (!items || !subs) { console.log('source failed, falling back to mirror'); if (await mirror()) return; console.log('BUILD DATA FAILED'); process.exit(1); }
   const now = new Date().toISOString();
   const strip = l => l.map(({ u, ...x }) => x);
   fs.writeFileSync('public/data/catalog.json', JSON.stringify({ fetchedAt: now, chapters: AR.chapters, items: strip(items), subs: strip(subs) }));
