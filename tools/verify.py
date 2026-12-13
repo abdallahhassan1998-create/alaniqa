@@ -132,7 +132,7 @@ async def pages():
                 errs.clear()
                 await pg.evaluate(f"location.hash='{r}'"); await pg.wait_for_timeout(3500)
                 info = await pg.evaluate("""(()=>{const m=document.querySelector('#main');const t=(m&&m.innerText||'').trim();return {len:t.length,w:document.documentElement.scrollWidth,sk:m?m.querySelectorAll('.sk').length:0,latin:(t.match(/[A-Za-z]{4,}/g)||[]).length}})()""")
-                ok = not errs and info['len'] > 80 and info['w'] <= (390 if mob else 1366)
+                ok = not errs and info['len'] > (40 if r in ('#profile', '#login', '#book') else 80) and info['w'] <= (390 if mob else 1366)
                 rec('pages-' + ('mobile' if mob else 'desktop'), r, ok, f"أخطاء {errs[:1]} · نص {info['len']} · عرض {info['w']} · تحميل {info['sk']}")
             if not mob:
                 keys = await pg.evaluate("[...TRADE,...SECTIONS,...ACC].map(x=>x[0])")

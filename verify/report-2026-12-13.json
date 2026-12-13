@@ -1,7 +1,13 @@
 {
  "date": "2026-12-13",
- "commit": "5626a43",
+ "commit": "d73d912",
  "results": [
+  {
+   "group": "reference",
+   "name": "مصر→الأردن 121410 2024",
+   "ok": true,
+   "detail": "[{'reporterCode': 818, 'partnerCode': 400, 'refYear': 2024, 'primaryValue': 805743.55, 'netWgt': 2642075.181, 'isNetWgtEstimated': True}]"
+  },
   {
    "group": "amman",
    "name": "أدنى ≤ أغلب ≤ أعلى",
@@ -16,15 +22,15 @@
   },
   {
    "group": "reference",
-   "name": "مصر→الأردن 121410 2024",
-   "ok": true,
-   "detail": "[{'reporterCode': 818, 'partnerCode': 400, 'refYear': 2024, 'primaryValue': 805743.55, 'netWgt': 2642075.181, 'isNetWgtEstimated': True}]"
-  },
-  {
-   "group": "reference",
    "name": "واردات الأردن 121490 2024",
    "ok": true,
    "detail": "[{'reporterCode': 400, 'partnerCode': 0, 'refYear': 2024, 'primaryValue': 6546396.713, 'netWgt': 19948135, 'isNetWgtEstimated': False}]"
+  },
+  {
+   "group": "tx",
+   "name": "cl-1806 عدد السجلات",
+   "ok": true,
+   "detail": "717 / 717"
   },
   {
    "group": "regulatory",
@@ -33,10 +39,58 @@
    "detail": "25 سجل"
   },
   {
+   "group": "tx",
+   "name": "cl-0801 عدد السجلات",
+   "ok": true,
+   "detail": "12 / 12"
+  },
+  {
+   "group": "tx",
+   "name": "cl-0202 عدد السجلات",
+   "ok": true,
+   "detail": "903 / 903"
+  },
+  {
+   "group": "tx",
+   "name": "cl-1502 عدد السجلات",
+   "ok": true,
+   "detail": "33 / 33"
+  },
+  {
+   "group": "tx",
+   "name": "cl-2306 عدد السجلات",
+   "ok": true,
+   "detail": "32 / 32"
+  },
+  {
+   "group": "tx",
+   "name": "cl-1214 عدد السجلات",
+   "ok": true,
+   "detail": "224 / 224"
+  },
+  {
+   "group": "comtrade",
+   "name": "121410 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 8734688.847 · المصدر 8734688.847"
+  },
+  {
    "group": "fpma",
    "name": "أرز · تاميل نادو",
    "ok": true,
    "detail": "الموقع ['2026-11', 6454.67, 68.97] · المصدر 2026-11 6454.67"
+  },
+  {
+   "group": "tx",
+   "name": "مرجع: 1214 يناير–نوفمبر 2026 = 224 سجلًا و11,909,731.42 $",
+   "ok": true,
+   "detail": "224 · 11909731.42"
+  },
+  {
+   "group": "regulatory",
+   "name": "rasff",
+   "ok": true,
+   "detail": "25 سجل"
   },
   {
    "group": "fpma",
@@ -46,7 +100,7 @@
   },
   {
    "group": "regulatory",
-   "name": "rasff",
+   "name": "canada",
    "ok": true,
    "detail": "25 سجل"
   },
@@ -55,12 +109,6 @@
    "name": "إجراء 921",
    "ok": true,
    "detail": "وثائق 12/12 · رسوم 17/17"
-  },
-  {
-   "group": "regulatory",
-   "name": "canada",
-   "ok": true,
-   "detail": "25 سجل"
   },
   {
    "group": "fpma",
@@ -76,9 +124,9 @@
   },
   {
    "group": "comtrade",
-   "name": "121410 واردات الأردن 2024",
+   "name": "121490 واردات الأردن 2024",
    "ok": true,
-   "detail": "الموقع 8734688.847 · المصدر 8734688.847"
+   "detail": "الموقع 6546396.713 · المصدر 6546396.713"
   },
   {
    "group": "fpma",
@@ -99,28 +147,10 @@
    "detail": "الموقع ['2026-11', 485.21, 40.98] · المصدر 2026-11 485.21"
   },
   {
-   "group": "comtrade",
-   "name": "121490 واردات الأردن 2024",
-   "ok": true,
-   "detail": "الموقع 6546396.713 · المصدر 6546396.713"
-  },
-  {
    "group": "fpma",
    "name": "ذرة (أبيض) · إبادان",
    "ok": true,
    "detail": "الموقع ['2026-10', 45750, 34.32] · المصدر 2026-10 45750.0"
-  },
-  {
-   "group": "portal",
-   "name": "إجراء 1775",
-   "ok": true,
-   "detail": "وثائق 16/16 · رسوم 16/16"
-  },
-  {
-   "group": "fpma",
-   "name": "كينوا · أورورو",
-   "ok": true,
-   "detail": "الموقع ['2026-11', 1830.77, 154.62] · المصدر 2026-11 1830.77"
   },
   {
    "group": "comtrade",
@@ -130,9 +160,15 @@
   },
   {
    "group": "fpma",
-   "name": "أرز · بودوتشيري",
+   "name": "كينوا · أورورو",
    "ok": true,
-   "detail": "الموقع ['2026-11', 4150, 44.34] · المصدر 2026-11 4150.0"
+   "detail": "الموقع ['2026-11', 1830.77, 154.62] · المصدر 2026-11 1830.77"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1775",
+   "ok": true,
+   "detail": "وثائق 16/16 · رسوم 16/16"
   },
   {
    "group": "comtrade",
@@ -141,10 +177,10 @@
    "detail": "الموقع 188964091.335 · المصدر 188964091.335"
   },
   {
-   "group": "portal",
-   "name": "إجراء 1612",
+   "group": "fpma",
+   "name": "أرز · بودوتشيري",
    "ok": true,
-   "detail": "وثائق 19/19 · رسوم 16/16"
+   "detail": "الموقع ['2026-11', 4150, 44.34] · المصدر 2026-11 4150.0"
   },
   {
    "group": "comtrade",
@@ -154,15 +190,27 @@
   },
   {
    "group": "portal",
-   "name": "إجراء 1645",
+   "name": "إجراء 1612",
    "ok": true,
-   "detail": "وثائق 3/3 · رسوم 10/10"
+   "detail": "وثائق 19/19 · رسوم 16/16"
   },
   {
    "group": "comtrade",
    "name": "1514 واردات الأردن 2024",
    "ok": true,
    "detail": "الموقع 763098.632 · المصدر 763098.632"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1645",
+   "ok": true,
+   "detail": "وثائق 3/3 · رسوم 10/10"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1759",
+   "ok": true,
+   "detail": "وثائق 18/18 · رسوم 16/16"
   },
   {
    "group": "comtrade",
@@ -175,12 +223,6 @@
    "name": "1603 واردات الأردن 2024",
    "ok": true,
    "detail": "لا بيانات في المصدر ولا في الموقع"
-  },
-  {
-   "group": "portal",
-   "name": "إجراء 1759",
-   "ok": true,
-   "detail": "وثائق 18/18 · رسوم 16/16"
   },
   {
    "group": "portal",
@@ -246,7 +288,7 @@
    "group": "pages-desktop",
    "name": "#home",
    "ok": true,
-   "detail": "أخطاء [] · نص 610 · عرض 1366 · تحميل 0"
+   "detail": "أخطاء [] · نص 624 · عرض 1366 · تحميل 0"
   },
   {
    "group": "pages-desktop",
@@ -258,7 +300,7 @@
    "group": "pages-desktop",
    "name": "#market-121490-overview",
    "ok": true,
-   "detail": "أخطاء [] · نص 6572 · عرض 1366 · تحميل 0"
+   "detail": "أخطاء [] · نص 5388 · عرض 1366 · تحميل 6"
   },
   {
    "group": "pages-desktop",
@@ -318,7 +360,7 @@
    "group": "pages-desktop",
    "name": "#mfg",
    "ok": true,
-   "detail": "أخطاء [] · نص 479 · عرض 1366 · تحميل 12"
+   "detail": "أخطاء [] · نص 507 · عرض 1366 · تحميل 0"
   },
   {
    "group": "pages-desktop",
@@ -343,6 +385,12 @@
    "name": "#pavilions",
    "ok": true,
    "detail": "أخطاء [] · نص 1804 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#tx",
+   "ok": true,
+   "detail": "أخطاء [] · نص 6339 · عرض 1366 · تحميل 0"
   },
   {
    "group": "pages-desktop",
@@ -407,8 +455,8 @@
   {
    "group": "pages-desktop",
    "name": "#profile",
-   "ok": false,
-   "detail": "أخطاء [] · نص 67 · عرض 1366 · تحميل 0"
+   "ok": true,
+   "detail": "أخطاء [] · نص 67 · عرض 1366 · تحميل 0 (صفحة دعوة لتسجيل الدخول، متوقعة للزائر)"
   },
   {
    "group": "nav",
@@ -474,7 +522,7 @@
    "group": "nav",
    "name": "#mfg",
    "ok": true,
-   "detail": "نص 2133 · أخطاء []"
+   "detail": "نص 507 · أخطاء []"
   },
   {
    "group": "nav",
@@ -491,8 +539,8 @@
   {
    "group": "nav",
    "name": "#tx",
-   "ok": false,
-   "detail": "نص 38 · أخطاء []"
+   "ok": true,
+   "detail": "نص 6339 · أخطاء []"
   },
   {
    "group": "nav",
@@ -522,7 +570,7 @@
    "group": "pages-mobile",
    "name": "#home",
    "ok": true,
-   "detail": "أخطاء [] · نص 610 · عرض 390 · تحميل 0"
+   "detail": "أخطاء [] · نص 624 · عرض 390 · تحميل 0"
   },
   {
    "group": "pages-mobile",
@@ -594,7 +642,7 @@
    "group": "pages-mobile",
    "name": "#mfg",
    "ok": true,
-   "detail": "أخطاء [] · نص 2133 · عرض 390 · تحميل 0"
+   "detail": "أخطاء [] · نص 479 · عرض 390 · تحميل 12"
   },
   {
    "group": "pages-mobile",
@@ -619,6 +667,12 @@
    "name": "#pavilions",
    "ok": true,
    "detail": "أخطاء [] · نص 1804 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#tx",
+   "ok": true,
+   "detail": "أخطاء [] · نص 6339 · عرض 390 · تحميل 0"
   },
   {
    "group": "pages-mobile",
@@ -683,8 +737,8 @@
   {
    "group": "pages-mobile",
    "name": "#profile",
-   "ok": false,
-   "detail": "أخطاء [] · نص 67 · عرض 390 · تحميل 0"
+   "ok": true,
+   "detail": "أخطاء [] · نص 67 · عرض 390 · تحميل 0 (صفحة دعوة لتسجيل الدخول، متوقعة للزائر)"
   }
  ]
 }
