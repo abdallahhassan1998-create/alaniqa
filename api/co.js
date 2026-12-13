@@ -1,6 +1,7 @@
 // دليل الشركات: تسجيل شركة (مع مستند السجل التجاري)، والدليل العام للشركات المعتمدة فقط
 const { put } = require('@vercel/blob');
 const { readAll, body, clean, newId, PHONE } = require('./_store');
+const A = require('./_auth');
 const ENV = process.env.VERCEL_ENV === 'production' ? '' : 'test/';
 const PUB = ['id', 'created', 'name', 'country', 'city', 'role', 'products', 'website', 'year', 'employees', 'about', 'verified', 'complete'];
 const ROLES = ['مستورد', 'مصدّر', 'مصنع', 'تاجر جملة', 'مزرعة أو منتج', 'خدمات لوجستية'];
@@ -10,7 +11,9 @@ module.exports = async (req, res) => {
       const all = (await readAll('companies/', 500)).filter(c => c.status === 'approved');
       res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120');
       const L = all.map(c => Object.fromEntries(PUB.map(k => [k, c[k]])));
+      if (req.query.mine) { const u = await A.user(req); const m = u ? all.find(x => (x.email || '').toLowerCase() === u.email) : null; return res.status(200).json({ company: m ? Object.fromEntries(PUB.map(k => [k, m[k]])) : null }); }
       if (req.query.id) { const c = L.find(x => x.id === String(req.query.id)); return res.status(c ? 200 : 404).json({ company: c || null }); }
+      if (req.query.catalog) { const c = all.find(x => x.id === String(req.query.catalog)); if (!c) return res.status(404).json({ items: [] }); const cat = (await A.readJSON(`book/${A.hid(c.email)}/catalog.json`)) || []; return res.status(200).json({ items: cat.map(x => ({ name: x.name, hs: x.hs, origin: x.origin, price: x.price, unit: x.unit, moq: x.moq, terms: x.terms })) }); }
       return res.status(200).json({ items: L });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' });

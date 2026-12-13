@@ -43,4 +43,26 @@ async function book(req, res) {
   if (req.method === 'DELETE') { L = L.filter(x => x.id !== String(b.id || '')); await A.writeJSON(path, L); return res.status(200).json({ ok: true, items: L }); }
   return res.status(405).json({ error: 'method' });
 }
-module.exports = { auth, book };
+// الرسائل بين الشركات: محادثة لكل طرفين، تُخزَّن خاصة
+async function msg(req, res) {
+  const u = await A.user(req); if (!u) return res.status(401).json({ error: 'login' });
+  res.setHeader('Cache-Control', 'no-store');
+  const idx = `inbox/${u.org}.json`;
+  if (req.method === 'GET') {
+    if (req.query.conv) { const id = String(req.query.conv).replace(/[^a-f0-9_]/g, ''); if (!id.split('_').includes(u.org)) return res.status(403).json({ error: 'forbidden' }); const C = (await A.readJSON(`conv/${id}.json`)) || { msgs: [] }; const L = (await A.readJSON(idx)) || []; const e = L.find(x => x.id === id); if (e && e.unread) { e.unread = 0; await A.writeJSON(idx, L); } return res.status(200).json(C); }
+    return res.status(200).json({ items: (await A.readJSON(idx)) || [] });
+  }
+  if (!/application\/json/.test(req.headers['content-type'] || '')) return res.status(415).json({ error: 'type' });
+  const b = await body(req); const text = clean(b.text, 2000); if (!text) return res.status(400).json({ error: 'invalid', fields: ['text'] });
+  let to = String(b.to || '').replace(/[^a-f0-9]/g, ''), toName = clean(b.toName, 120);
+  if (b.company) { const all = await readAllCo(); const c = all.find(x => x.id === String(b.company) && x.status === 'approved'); if (!c) return res.status(404).json({ error: 'nf' }); to = A.hid(c.email); toName = c.name; }
+  if (!/^[a-f0-9]{32}$/.test(to) || to === u.org) return res.status(400).json({ error: 'invalid', fields: ['to'] });
+  const id = [u.org, to].sort().join('_'); const C = (await A.readJSON(`conv/${id}.json`)) || { id, parties: [u.org, to], names: {}, msgs: [] };
+  C.names[u.org] = u.company || u.name; if (toName) C.names[to] = C.names[to] || toName;
+  C.msgs.push({ from: u.org, by: u.name, text, at: new Date().toISOString(), subject: clean(b.subject, 120) }); if (C.msgs.length > 500) C.msgs = C.msgs.slice(-500);
+  await A.writeJSON(`conv/${id}.json`, C);
+  for (const [o, other, unread] of [[u.org, to, 0], [to, u.org, 1]]) { const p = `inbox/${o}.json`; const L = (await A.readJSON(p)) || []; const e = L.find(x => x.id === id) || (L.unshift({ id }), L[0]); e.with = C.names[other] || 'شركة'; e.last = text.slice(0, 120); e.at = new Date().toISOString(); e.unread = unread ? (e.unread || 0) + 1 : 0; L.sort((a, b) => b.at.localeCompare(a.at)); await A.writeJSON(p, L); }
+  return res.status(200).json({ ok: true, conv: C });
+}
+async function readAllCo() { const { readAll } = require('./_store'); return readAll('companies/', 1000); }
+module.exports = { auth, book, msg };
