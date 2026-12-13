@@ -12,5 +12,19 @@
       "path": "/api/cron",
       "schedule": "0 2 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/fda",
+      "destination": "/api/reg?src=fda"
+    },
+    {
+      "source": "/api/rasff",
+      "destination": "/api/reg?src=rasff"
+    },
+    {
+      "source": "/api/canada",
+      "destination": "/api/reg?src=canada"
+    }
   ]
 }
