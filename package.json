@@ -1,5 +1,8 @@
 {
   "name": "alaniqa",
   "private": true,
-  "dependencies": { "@vercel/blob": "2.9.0" }
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "fflate": "0.8.2"
+  }
 }
