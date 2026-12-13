@@ -1,6 +1,6 @@
 // طلبات الشراء: POST ينشئ طلبًا، GET يعرض اللوحة العامة دون بيانات المشتري
 const { save, readAll, body, clean, newId, PHONE } = require('./_store');
-const PUB = ['id', 'created', 'product', 'hs', 'qty', 'unit', 'city', 'when', 'specs'];
+const PUB = ['id', 'created', 'product', 'hs', 'qty', 'unit', 'city', 'when', 'specs', 'kind', 'spec'];
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
       id: newId('R'), created: new Date().toISOString(),
       product: clean(b.product, 120), hs: clean(b.hs, 6).replace(/\D/g, ''),
       qty: Number(b.qty), unit: clean(b.unit, 10), city: clean(b.city, 40), when: clean(b.when, 40),
-      specs: clean(b.specs, 500), name: clean(b.name, 80), company: clean(b.company, 120), phone: clean(b.phone, 20),
+      specs: clean(b.specs, 500), kind: b.kind === 'sell' ? 'sell' : 'buy', spec: clean(b.spec, 8).replace(/[^A-Z0-9]/g, ''), name: clean(b.name, 80), company: clean(b.company, 120), phone: clean(b.phone, 20),
     };
     const err = [];
     if (r.product.length < 2) err.push('product');
