@@ -17,7 +17,7 @@
 
 - الأسعار المحلية الأوروبية: api.tech.ec.europa.eu/agrifood/api/{cereal|oilseeds|rice|dairy|poultry|beef|sheepAndGoat|oliveOil}/prices (api/eu-prices.js)، والصرف من البنك المركزي الأوروبي EXR D.USD.EUR.
 
-- حد الخطة المجانية في Vercel: 12 دالة في مجلد api كحد أقصى (الملفات التي تبدأ بـ _ لا تُحسب)؛ تجاوزه يُفشل النشر. الجهات الرقابية كلها عبر /api/reg?src=fda|rasff|canada، والخدمات الصغيرة عبر /api/x?src=eu|flows|weather.
+- حد الخطة المجانية في Vercel: 12 دالة في مجلد api كحد أقصى (الملفات التي تبدأ بـ _ لا تُحسب)؛ تجاوزه يُفشل النشر. الجهات الرقابية كلها عبر /api/reg?src=fda|rasff|canada، والخدمات الصغيرة عبر /api/x?src=eu|flows|weather|market|tariff|off.
 
 ## أرقام التحقق بعد أي تغيير
 - صادرات مصر إلى الأردن، 121410، 2024: 2,642,075.181 كغ و 805,743.55 $.
