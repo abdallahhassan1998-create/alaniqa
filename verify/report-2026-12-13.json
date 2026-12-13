@@ -1,0 +1,690 @@
+{
+ "date": "2026-12-13",
+ "commit": "5626a43",
+ "results": [
+  {
+   "group": "amman",
+   "name": "أدنى ≤ أغلب ≤ أعلى",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "group": "amman",
+   "name": "مرجع: بندورة 18/11/2026",
+   "ok": true,
+   "detail": "[252.0, 15.0, 25.0, 35.0]"
+  },
+  {
+   "group": "reference",
+   "name": "مصر→الأردن 121410 2024",
+   "ok": true,
+   "detail": "[{'reporterCode': 818, 'partnerCode': 400, 'refYear': 2024, 'primaryValue': 805743.55, 'netWgt': 2642075.181, 'isNetWgtEstimated': True}]"
+  },
+  {
+   "group": "reference",
+   "name": "واردات الأردن 121490 2024",
+   "ok": true,
+   "detail": "[{'reporterCode': 400, 'partnerCode': 0, 'refYear': 2024, 'primaryValue': 6546396.713, 'netWgt': 19948135, 'isNetWgtEstimated': False}]"
+  },
+  {
+   "group": "regulatory",
+   "name": "fda",
+   "ok": true,
+   "detail": "25 سجل"
+  },
+  {
+   "group": "fpma",
+   "name": "أرز · تاميل نادو",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 6454.67, 68.97] · المصدر 2026-11 6454.67"
+  },
+  {
+   "group": "fpma",
+   "name": "أرز (جابونيكا) · هيلونغجيانغ",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 3752.5, 563.81] · المصدر 2026-11 3752.5"
+  },
+  {
+   "group": "regulatory",
+   "name": "rasff",
+   "ok": true,
+   "detail": "25 سجل"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 921",
+   "ok": true,
+   "detail": "وثائق 12/12 · رسوم 17/17"
+  },
+  {
+   "group": "regulatory",
+   "name": "canada",
+   "ok": true,
+   "detail": "25 سجل"
+  },
+  {
+   "group": "fpma",
+   "name": "سكر · تاميل نادو",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 5524.65, 59.03] · المصدر 2026-11 5524.65"
+  },
+  {
+   "group": "regulatory",
+   "name": "fsa",
+   "ok": true,
+   "detail": "25 سجل"
+  },
+  {
+   "group": "comtrade",
+   "name": "121410 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 8734688.847 · المصدر 8734688.847"
+  },
+  {
+   "group": "fpma",
+   "name": "كينوا · تشوكيساكا",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 1472.35, 124.35] · المصدر 2026-11 1472.35"
+  },
+  {
+   "group": "regulatory",
+   "name": "fsa أحدث تنبيه",
+   "ok": true,
+   "detail": "الموقع FSA-AA-54-2026-update-2 · المصدر FSA-AA-54-2026-update-2"
+  },
+  {
+   "group": "fpma",
+   "name": "أرز (درجة ثانية) · بوتوسي",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 485.21, 40.98] · المصدر 2026-11 485.21"
+  },
+  {
+   "group": "comtrade",
+   "name": "121490 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 6546396.713 · المصدر 6546396.713"
+  },
+  {
+   "group": "fpma",
+   "name": "ذرة (أبيض) · إبادان",
+   "ok": true,
+   "detail": "الموقع ['2026-10', 45750, 34.32] · المصدر 2026-10 45750.0"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1775",
+   "ok": true,
+   "detail": "وثائق 16/16 · رسوم 16/16"
+  },
+  {
+   "group": "fpma",
+   "name": "كينوا · أورورو",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 1830.77, 154.62] · المصدر 2026-11 1830.77"
+  },
+  {
+   "group": "comtrade",
+   "name": "0809 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 6941193.374 · المصدر 6941193.374"
+  },
+  {
+   "group": "fpma",
+   "name": "أرز · بودوتشيري",
+   "ok": true,
+   "detail": "الموقع ['2026-11', 4150, 44.34] · المصدر 2026-11 4150.0"
+  },
+  {
+   "group": "comtrade",
+   "name": "1005 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 188964091.335 · المصدر 188964091.335"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1612",
+   "ok": true,
+   "detail": "وثائق 19/19 · رسوم 16/16"
+  },
+  {
+   "group": "comtrade",
+   "name": "0811 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 3087148.174 · المصدر 3087148.174"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1645",
+   "ok": true,
+   "detail": "وثائق 3/3 · رسوم 10/10"
+  },
+  {
+   "group": "comtrade",
+   "name": "1514 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 763098.632 · المصدر 763098.632"
+  },
+  {
+   "group": "comtrade",
+   "name": "1301 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 1394339.587 · المصدر 1394339.587"
+  },
+  {
+   "group": "comtrade",
+   "name": "1603 واردات الأردن 2024",
+   "ok": true,
+   "detail": "لا بيانات في المصدر ولا في الموقع"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1759",
+   "ok": true,
+   "detail": "وثائق 18/18 · رسوم 16/16"
+  },
+  {
+   "group": "portal",
+   "name": "إجراء 1632",
+   "ok": true,
+   "detail": "وثائق 2/2 · رسوم 10/10"
+  },
+  {
+   "group": "comtrade",
+   "name": "2307 واردات الأردن 2024",
+   "ok": true,
+   "detail": "لا بيانات في المصدر ولا في الموقع"
+  },
+  {
+   "group": "comtrade",
+   "name": "1205 واردات الأردن 2024",
+   "ok": true,
+   "detail": "لا بيانات في المصدر ولا في الموقع"
+  },
+  {
+   "group": "comtrade",
+   "name": "0404 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 6873804.078 · المصدر 6873804.078"
+  },
+  {
+   "group": "comtrade",
+   "name": "0103 واردات الأردن 2024",
+   "ok": true,
+   "detail": "لا بيانات في المصدر ولا في الموقع"
+  },
+  {
+   "group": "comtrade",
+   "name": "1001 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 301956653.108 · المصدر 301956653.108"
+  },
+  {
+   "group": "comtrade",
+   "name": "0712 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 2422524.683 · المصدر 2422524.683"
+  },
+  {
+   "group": "comtrade",
+   "name": "0910 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 13184826.721 · المصدر 13184826.721"
+  },
+  {
+   "group": "comtrade",
+   "name": "2401 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 59783539.778 · المصدر 59783539.778"
+  },
+  {
+   "group": "comtrade",
+   "name": "0403 واردات الأردن 2024",
+   "ok": true,
+   "detail": "الموقع 21722902.132 · المصدر 21722902.132"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#home",
+   "ok": true,
+   "detail": "أخطاء [] · نص 610 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market",
+   "ok": true,
+   "detail": "أخطاء [] · نص 2503 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-overview",
+   "ok": true,
+   "detail": "أخطاء [] · نص 6572 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-suppliers",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1252 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-curations",
+   "ok": true,
+   "detail": "أخطاء [] · نص 2945 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-analytics",
+   "ok": true,
+   "detail": "أخطاء [] · نص 536 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-c724",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1238 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#market-121490-i682",
+   "ok": true,
+   "detail": "أخطاء [] · نص 931 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#reg",
+   "ok": true,
+   "detail": "أخطاء [] · نص 8310 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#rr-fsa-FSA-AA-12-2026",
+   "ok": true,
+   "detail": "أخطاء [] · نص 694 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#domestic",
+   "ok": true,
+   "detail": "أخطاء [] · نص 11571 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#forecast",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1518 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#mfg",
+   "ok": true,
+   "detail": "أخطاء [] · نص 479 · عرض 1366 · تحميل 12"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#region",
+   "ok": true,
+   "detail": "أخطاء [] · نص 4902 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#region-400",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1658 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#hub",
+   "ok": true,
+   "detail": "أخطاء [] · نص 382 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#pavilions",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1804 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#cost",
+   "ok": true,
+   "detail": "أخطاء [] · نص 563 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#ready-imp",
+   "ok": true,
+   "detail": "أخطاء [] · نص 244 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#ready-exp",
+   "ok": true,
+   "detail": "أخطاء [] · نص 250 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#importreq",
+   "ok": true,
+   "detail": "أخطاء [] · نص 3325 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#request",
+   "ok": true,
+   "detail": "أخطاء [] · نص 397 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#requests",
+   "ok": true,
+   "detail": "أخطاء [] · نص 113 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#library",
+   "ok": true,
+   "detail": "أخطاء [] · نص 261 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#login",
+   "ok": true,
+   "detail": "أخطاء [] · نص 93 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#register",
+   "ok": true,
+   "detail": "أخطاء [] · نص 200 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#book",
+   "ok": true,
+   "detail": "أخطاء [] · نص 158 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "pages-desktop",
+   "name": "#profile",
+   "ok": false,
+   "detail": "أخطاء [] · نص 67 · عرض 1366 · تحميل 0"
+  },
+  {
+   "group": "nav",
+   "name": "#request",
+   "ok": true,
+   "detail": "نص 397 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#requests",
+   "ok": true,
+   "detail": "نص 113 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#cost",
+   "ok": true,
+   "detail": "نص 563 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#ready",
+   "ok": true,
+   "detail": "نص 244 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#importreq",
+   "ok": true,
+   "detail": "نص 3325 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#noah",
+   "ok": false,
+   "detail": "نص 37 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#market",
+   "ok": true,
+   "detail": "نص 2503 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#news",
+   "ok": false,
+   "detail": "نص 41 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#hub",
+   "ok": true,
+   "detail": "نص 382 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#forecast",
+   "ok": true,
+   "detail": "نص 1518 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#mfg",
+   "ok": true,
+   "detail": "نص 2133 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#region",
+   "ok": true,
+   "detail": "نص 4902 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#domestic",
+   "ok": true,
+   "detail": "نص 11571 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#tx",
+   "ok": false,
+   "detail": "نص 38 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#reg",
+   "ok": true,
+   "detail": "نص 8310 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#profile",
+   "ok": true,
+   "detail": "نص 67 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#library",
+   "ok": true,
+   "detail": "نص 261 · أخطاء []"
+  },
+  {
+   "group": "nav",
+   "name": "#pricing",
+   "ok": false,
+   "detail": "نص 31 · أخطاء []"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#home",
+   "ok": true,
+   "detail": "أخطاء [] · نص 610 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market",
+   "ok": true,
+   "detail": "أخطاء [] · نص 2503 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-overview",
+   "ok": true,
+   "detail": "أخطاء [] · نص 6572 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-suppliers",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1252 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-curations",
+   "ok": true,
+   "detail": "أخطاء [] · نص 2945 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-analytics",
+   "ok": true,
+   "detail": "أخطاء [] · نص 536 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-c724",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1238 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#market-121490-i682",
+   "ok": true,
+   "detail": "أخطاء [] · نص 931 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#reg",
+   "ok": true,
+   "detail": "أخطاء [] · نص 8310 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#rr-fsa-FSA-AA-12-2026",
+   "ok": true,
+   "detail": "أخطاء [] · نص 694 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#domestic",
+   "ok": true,
+   "detail": "أخطاء [] · نص 11571 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#forecast",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1518 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#mfg",
+   "ok": true,
+   "detail": "أخطاء [] · نص 2133 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#region",
+   "ok": true,
+   "detail": "أخطاء [] · نص 4902 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#region-400",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1658 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#hub",
+   "ok": true,
+   "detail": "أخطاء [] · نص 382 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#pavilions",
+   "ok": true,
+   "detail": "أخطاء [] · نص 1804 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#cost",
+   "ok": true,
+   "detail": "أخطاء [] · نص 563 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#ready-imp",
+   "ok": true,
+   "detail": "أخطاء [] · نص 244 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#ready-exp",
+   "ok": true,
+   "detail": "أخطاء [] · نص 250 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#importreq",
+   "ok": true,
+   "detail": "أخطاء [] · نص 3325 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#request",
+   "ok": true,
+   "detail": "أخطاء [] · نص 397 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#requests",
+   "ok": true,
+   "detail": "أخطاء [] · نص 113 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#library",
+   "ok": true,
+   "detail": "أخطاء [] · نص 261 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#login",
+   "ok": true,
+   "detail": "أخطاء [] · نص 93 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#register",
+   "ok": true,
+   "detail": "أخطاء [] · نص 200 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#book",
+   "ok": true,
+   "detail": "أخطاء [] · نص 158 · عرض 390 · تحميل 0"
+  },
+  {
+   "group": "pages-mobile",
+   "name": "#profile",
+   "ok": false,
+   "detail": "أخطاء [] · نص 67 · عرض 390 · تحميل 0"
+  }
+ ]
+}

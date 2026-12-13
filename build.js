@@ -152,6 +152,7 @@ async function tariff() {
   fs.copyFileSync('data/amman-market.json', 'public/data/amman-market.json');
   await require('./wb.js')();
   await require('./fpma.js')();
+  await require('./tx.js')();
   await tariff();
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
   // التحديث من المصدر فقط عند DATA_REFRESH=1، وإلا نسخ من الموقع المنشور
