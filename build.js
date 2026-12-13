@@ -84,6 +84,49 @@ async function mirror() {
   return ok === files.length;
 }
 
+
+// بيانات شهرية: الأردن لا يبلّغ UN Comtrade شهريًا بعد 2022، فنأخذ ما أبلغت به الدول المصدّرة عن صادراتها إلى الأردن شهرًا بشهر
+const MK = ['reporterCode','period','primaryValue','netWgt','isNetWgtEstimated','cmdCode'];
+function months(end, n) { const out = []; let y = +end.slice(0, 4), m = +end.slice(4); for (let i = 0; i < n; i++) { out.unshift(`${y}${String(m).padStart(2, '0')}`); if (--m === 0) { m = 12; y--; } } return out; }
+async function monthlySource(codes) {
+  const KEY = process.env.COMTRADE_KEY; if (!KEY) return null;
+  const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 4);
+  const end = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  const cur = months(end, 12), prev = months(cur[0], 13).slice(0, 12);
+  const by = {};
+  for (const per of [cur, prev]) for (let i = 0; i < codes.length; i += 50) {
+    const part = codes.slice(i, i + 50);
+    const url = 'https://comtradeapi.un.org/data/v1/get/C/M/HS?' + new URLSearchParams({ partnerCode: 400, flowCode: 'X', period: per.join(','), cmdCode: part.join(','), partner2Code: 0, customsCode: 'C00', motCode: 0 });
+    let rows = null;
+    for (let k = 0; k < 6 && !rows; k++) {
+      try { const r = await fetch(url, { headers: { 'Ocp-Apim-Subscription-Key': KEY }, signal: AbortSignal.timeout(110000) }); const j = await r.json(); if (j && Array.isArray(j.data)) { rows = j.data; if (rows.length >= 100000) console.log('WARNING monthly cap reached', i); } else if (j && j.statusCode === 403) { console.log('QUOTA:', j.message); return null; } else console.log('monthly retry', JSON.stringify(j).slice(0, 200)); } catch (e) { console.log('monthly err', String(e)); }
+      if (!rows) await sleep(3000);
+    }
+    if (!rows) { console.log('MONTHLY FAILED', i); return null; }
+    for (const x of rows) (by[x.cmdCode] ??= []).push([x.reporterCode, x.period, x.primaryValue ?? null, x.netWgt ?? null, x.isNetWgtEstimated ? 1 : 0]);
+    await sleep(1200);
+  }
+  const now = new Date().toISOString(); let n = 0;
+  for (const h of codes) { const rows = by[h] || []; n += rows.length; fs.writeFileSync(`public/data/m-${h}.json`, JSON.stringify({ fetchedAt: now, cur, prev, cols: ['reporter', 'period', 'value', 'kg', 'est'], rows, src: 'https://comtradeapi.un.org/public/v1/preview/C/M/HS?' + new URLSearchParams({ partnerCode: 400, flowCode: 'X', period: cur[cur.length - 1], cmdCode: h }) })); }
+  fs.writeFileSync('public/data/m-index.json', JSON.stringify({ fetchedAt: now, cur, prev, codes: codes.length, rows: n }));
+  console.log('monthly rows', n);
+  return true;
+}
+async function monthlyMirror(codes) {
+  const get = async f => { for (let i = 0; i < 4; i++) { try { const r = await fetch(LIVE + f, { signal: AbortSignal.timeout(30000) }); if (r.ok) return await r.text(); if (r.status === 404) return null; } catch (e) {} await sleep(1000); } return null; };
+  const idx = await get('m-index.json'); if (!idx) return false;
+  let ok = 0; const files = codes.map(h => `m-${h}.json`);
+  for (let i = 0; i < files.length; i += 25) ok += (await Promise.all(files.slice(i, i + 25).map(async f => { const t = await get(f); if (t) { fs.writeFileSync('public/data/' + f, t); return 1 } return 0; }))).reduce((a, b) => a + b, 0);
+  if (ok !== files.length) return false;
+  fs.writeFileSync('public/data/m-index.json', idx); console.log('monthly mirrored', ok); return true;
+}
+async function monthly(refresh) {
+  const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
+  const codes = Object.keys(AR.headings).concat(Object.keys(AR.products));
+  if (!refresh && await monthlyMirror(codes)) return;
+  if (!(await monthlySource(codes))) { console.log('monthly source failed'); if (!refresh || !(await monthlyMirror(codes))) console.log('NO MONTHLY DATA'); }
+}
+
 (async () => {
   fs.mkdirSync('public/data', { recursive: true });
   let html = fs.readFileSync('index.html', 'utf8');
@@ -91,12 +134,16 @@ async function mirror() {
   fs.writeFileSync('public/index.html', html);
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
   // التحديث من المصدر فقط عند DATA_REFRESH=1، وإلا نسخ من الموقع المنشور
-  if (process.env.DATA_REFRESH !== '1' || !process.env.COMTRADE_KEY) { if (await mirror()) return; console.log('mirror failed, fetching from source'); }
+  // التحديث من المصدر: بمتغير DATA_REFRESH=1، أو تلقائيًا إذا مرّ على آخر جلب أكثر من 20 ساعة (التحديث اليومي)
+  let stale = false;
+  try { const r = await fetch(LIVE + 'catalog.json', { signal: AbortSignal.timeout(30000) }); const c = await r.json(); stale = Date.now() - new Date(c.fetchedAt).getTime() > 20 * 3600e3; console.log('live data age h', ((Date.now() - new Date(c.fetchedAt).getTime()) / 3600e3).toFixed(1)); } catch (e) {}
+  const refresh = process.env.COMTRADE_KEY && (process.env.DATA_REFRESH === '1' || (stale && process.env.VERCEL_ENV === 'production'));
+  if (!refresh) { if (await mirror()) { await monthly(false); return; } console.log('mirror failed, fetching from source'); }
   if (!process.env.COMTRADE_KEY) { console.log('no COMTRADE_KEY: product data not built'); process.exit(1); }
   const AR = JSON.parse(fs.readFileSync('data/hs-ar.json', 'utf8'));
   const items = await level(Object.keys(AR.headings), AR.headings, h => h.slice(0, 2));
   const subs = await level(Object.keys(AR.products), AR.products, h => h.slice(0, 4));
-  if (!items || !subs) { console.log('source failed, falling back to mirror'); if (await mirror()) return; console.log('BUILD DATA FAILED'); process.exit(1); }
+  if (!items || !subs) { console.log('source failed, falling back to mirror'); if (await mirror()) { await monthly(false); return; } console.log('BUILD DATA FAILED'); process.exit(1); }
   const now = new Date().toISOString();
   const strip = l => l.map(({ u, ...x }) => x);
   fs.writeFileSync('public/data/catalog.json', JSON.stringify({ fetchedAt: now, chapters: AR.chapters, items: strip(items), subs: strip(subs) }));
@@ -104,4 +151,5 @@ async function mirror() {
   for (const x of subs.filter(x => HS.includes(x.h))) sum.items[x.h] = { url: x.u, rows: [{ partnerCode: 0, refYear: 2024, primaryValue: x.v, netWgt: x.w, isNetWgtEstimated: x.e }] };
   fs.writeFileSync('public/data/summary.json', JSON.stringify(sum));
   console.log('catalog', items.length, 'products', subs.length);
+  await monthly(true);
 })();
