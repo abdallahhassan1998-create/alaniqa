@@ -9,7 +9,7 @@ async function auth(req, res) {
   if (req.method !== 'POST' || !/application\/json/.test(req.headers['content-type'] || '')) return res.status(405).json({ error: 'method' });
   if (act === 'logout') { res.setHeader('Set-Cookie', 'alq_s=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'); return res.status(200).json({ ok: true }); }
   const b = await body(req);
-  if (['invite', 'members', 'role', 'remove'].includes(act)) return team(req, res, act, b);
+  if (['invite', 'members', 'role', 'remove', 'unit'].includes(act)) return team(req, res, act, b);
   const email = clean(b.email, 120).toLowerCase(); const pw = String(b.password || '');
   if (!EMAIL.test(email)) return res.status(400).json({ error: 'invalid', fields: ['email'] });
   if (pw.length < 8 || pw.length > 128) return res.status(400).json({ error: 'invalid', fields: ['password'] });
@@ -45,6 +45,11 @@ async function team(req, res, act, b) {
     await A.writeJSON(`invites/${code}.json`, { org: u.org, company: u.company, role, by: u.id, created: new Date().toISOString(), exp });
     const L = ((await A.readJSON(`org/${u.org}/invites.json`)) || []).filter(x => Date.parse(x.exp) > Date.now()); L.unshift({ code, role, exp }); await A.writeJSON(`org/${u.org}/invites.json`, L.slice(0, 50));
     return res.status(200).json({ code, role, exp });
+  }
+  if (act === 'unit') {
+    if (!boss) return res.status(403).json({ error: 'forbidden' });
+    const t = M.find(x => x.id === String(b.id || '')); if (!t) return res.status(400).json({ error: 'invalid' });
+    t.unit = clean(b.unit, 60); await A.writeJSON(`org/${u.org}/members.json`, M); return res.status(200).json({ ok: true, items: M });
   }
   if (u.role !== 'owner') return res.status(403).json({ error: 'forbidden' });
   const tid = String(b.id || '').replace(/[^a-f0-9]/g, ''); const t = M.find(x => x.id === tid); if (!t || tid === u.id) return res.status(400).json({ error: 'invalid' });
