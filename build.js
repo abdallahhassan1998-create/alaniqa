@@ -149,6 +149,7 @@ async function tariff() {
   fs.copyFileSync('data/fao.json', 'public/data/fao.json');
   fs.copyFileSync('data/knowledge.json', 'public/data/knowledge.json');
   fs.copyFileSync('data/import-req.json', 'public/data/import-req.json');
+  fs.copyFileSync('data/amman-market.json', 'public/data/amman-market.json');
   await require('./wb.js')();
   await require('./fpma.js')();
   await tariff();
