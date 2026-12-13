@@ -8,15 +8,21 @@ async function auth(req, res) {
   if (req.method === 'GET' && act === 'me') { const u = await A.user(req); res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ user: A.pub(u) }); }
   if (req.method !== 'POST' || !/application\/json/.test(req.headers['content-type'] || '')) return res.status(405).json({ error: 'method' });
   if (act === 'logout') { res.setHeader('Set-Cookie', 'alq_s=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'); return res.status(200).json({ ok: true }); }
-  const b = await body(req); const email = clean(b.email, 120).toLowerCase(); const pw = String(b.password || '');
+  const b = await body(req);
+  if (['invite', 'members', 'role', 'remove'].includes(act)) return team(req, res, act, b);
+  const email = clean(b.email, 120).toLowerCase(); const pw = String(b.password || '');
   if (!EMAIL.test(email)) return res.status(400).json({ error: 'invalid', fields: ['email'] });
   if (pw.length < 8 || pw.length > 128) return res.status(400).json({ error: 'invalid', fields: ['password'] });
   const id = A.hid(email); const u = await A.readJSON(`users/${id}.json`);
   if (act === 'register') {
     if (u) return res.status(409).json({ error: 'invalid', fields: ['exists'] });
     const name = clean(b.name, 80), company = clean(b.company, 120); if (name.length < 2) return res.status(400).json({ error: 'invalid', fields: ['name'] });
-    const salt = crypto.randomBytes(16).toString('hex'); const nu = { id, email, name, company, org: id, role: 'owner', salt, pw: await A.scrypt(pw, salt), created: new Date().toISOString() };
-    await A.writeJSON(`users/${id}.json`, nu); res.setHeader('Set-Cookie', A.makeCookie(id)); return res.status(200).json({ user: A.pub(nu) });
+    let inv = null; const code = String(b.invite || '').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 12);
+    if (code) { inv = await A.readJSON(`invites/${code}.json`); if (!inv || inv.used || Date.parse(inv.exp) < Date.now()) return res.status(400).json({ error: 'invalid', fields: ['invite'] }); }
+    const salt = crypto.randomBytes(16).toString('hex'); const nu = { id, email, name, company: inv ? inv.company : company, org: inv ? inv.org : id, role: inv ? inv.role : 'owner', salt, pw: await A.scrypt(pw, salt), created: new Date().toISOString() };
+    await A.writeJSON(`users/${id}.json`, nu);
+    if (inv) { inv.used = id; inv.usedAt = nu.created; await A.writeJSON(`invites/${code}.json`, inv); const IL = (await A.readJSON(`org/${inv.org}/invites.json`)) || []; await A.writeJSON(`org/${inv.org}/invites.json`, IL.filter(x => x.code !== code)); }
+    const M = (await members(nu.org)).filter(x => x.id !== id); M.push({ id, name, role: nu.role, joined: nu.created }); await A.writeJSON(`org/${nu.org}/members.json`, M); res.setHeader('Set-Cookie', A.makeCookie(id)); return res.status(200).json({ user: A.pub(nu) });
   }
   if (act === 'login') {
     if (!u) { await A.scrypt(pw, 'x'); return res.status(401).json({ error: 'invalid', fields: ['login'] }); }
@@ -25,6 +31,28 @@ async function auth(req, res) {
   }
   return res.status(400).json({ error: 'action' });
 }
+// أعضاء الشركة وأدوارهم: مالك، مدير، عضو، مشاهد (المشاهد يقرأ فقط)
+const ROLES = ['owner', 'admin', 'member', 'viewer'];
+async function members(org) { const M = await A.readJSON(`org/${org}/members.json`); if (M) return M; const o = await A.readJSON(`users/${org}.json`); return o ? [{ id: o.id, name: o.name, role: 'owner', joined: o.created }] : []; }
+async function team(req, res, act, b) {
+  const u = await A.user(req); if (!u) return res.status(401).json({ error: 'login' }); res.setHeader('Cache-Control', 'no-store');
+  const M = await members(u.org); const boss = u.role === 'owner' || u.role === 'admin';
+  if (act === 'members') return res.status(200).json({ items: M, invites: boss ? ((await A.readJSON(`org/${u.org}/invites.json`)) || []).filter(x => Date.parse(x.exp) > Date.now()) : [] });
+  if (act === 'invite') {
+    if (!boss) return res.status(403).json({ error: 'forbidden' });
+    const role = ['admin', 'member', 'viewer'].includes(b.role) ? b.role : 'member'; if (role === 'admin' && u.role !== 'owner') return res.status(403).json({ error: 'forbidden' });
+    const code = crypto.randomBytes(5).toString('hex').toUpperCase(); const exp = new Date(Date.now() + 7 * 864e5).toISOString();
+    await A.writeJSON(`invites/${code}.json`, { org: u.org, company: u.company, role, by: u.id, created: new Date().toISOString(), exp });
+    const L = ((await A.readJSON(`org/${u.org}/invites.json`)) || []).filter(x => Date.parse(x.exp) > Date.now()); L.unshift({ code, role, exp }); await A.writeJSON(`org/${u.org}/invites.json`, L.slice(0, 50));
+    return res.status(200).json({ code, role, exp });
+  }
+  if (u.role !== 'owner') return res.status(403).json({ error: 'forbidden' });
+  const tid = String(b.id || '').replace(/[^a-f0-9]/g, ''); const t = M.find(x => x.id === tid); if (!t || tid === u.id) return res.status(400).json({ error: 'invalid' });
+  const tu = await A.readJSON(`users/${tid}.json`); if (!tu || tu.org !== u.org) return res.status(400).json({ error: 'invalid' });
+  if (act === 'role') { if (!['admin', 'member', 'viewer'].includes(b.role)) return res.status(400).json({ error: 'invalid' }); tu.role = t.role = b.role; }
+  if (act === 'remove') { tu.org = tu.id; tu.role = 'owner'; tu.company = ''; M.splice(M.indexOf(t), 1); }
+  await A.writeJSON(`users/${tid}.json`, tu); await A.writeJSON(`org/${u.org}/members.json`, M); return res.status(200).json({ ok: true, items: M });
+}
 // إدارة الأعمال (المشتريات، المخزون، المبيعات، المدفوعات): مجموعة سجلات لكل منشأة
 const COLS = ['vendors', 'orfq', 'po', 'contracts', 'items', 'locations', 'moves', 'counts', 'so', 'customers', 'invoices', 'bills', 'payments', 'catalog', 'follows'];
 async function book(req, res) {
@@ -32,6 +60,7 @@ async function book(req, res) {
   const c = String(req.query.c || ''); if (!COLS.includes(c)) return res.status(400).json({ error: 'collection' });
   const path = `book/${u.org}/${c}.json`; res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') return res.status(200).json({ items: (await A.readJSON(path)) || [] });
+  if (u.role === 'viewer' && c !== 'follows') return res.status(403).json({ error: 'viewer' });
   if (!/application\/json/.test(req.headers['content-type'] || '')) return res.status(415).json({ error: 'type' });
   const b = await body(req); let L = (await A.readJSON(path)) || [];
   if (req.method === 'POST') {
