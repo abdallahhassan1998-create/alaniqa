@@ -10,6 +10,7 @@ module.exports = async (req, res) => {
       CACHE = all.filter(x => x.Organization === 'CFIA').map(x => ({ id: x.NID, title: x.Title, url: x.URL, product: x.Product, issue: x.Issue, cat: x.Category, cls: x['Recall class'], date: x['Last updated'] })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
       AT = Date.now();
     }
+    if (req.query.id) { const x = CACHE.find(r => String(r.id) === String(req.query.id)); res.setHeader('Cache-Control', 's-maxage=21600'); return res.status(x ? 200 : 404).json({ record: x || null, link: x ? x.url : SRC }); }
     const L = q ? CACHE.filter(x => (`${x.title} ${x.product}`).toLowerCase().includes(q)) : CACHE;
     res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate=86400');
     res.status(200).json({ source: SRC, fetchedAt: new Date(AT).toISOString(), total: L.length, results: L.slice((page - 1) * 25, page * 25) });

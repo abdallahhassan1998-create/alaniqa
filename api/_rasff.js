@@ -1,5 +1,9 @@
 // نظام الإنذار السريع الأوروبي للأغذية والأعلاف (RASFF) — الإخطارات كما نشرتها المفوضية الأوروبية
 module.exports = async (req, res) => {
+  if (req.query.id) {
+    const id = String(req.query.id).replace(/\D/g, '').slice(0, 12);
+    try { const x = await (await fetch(`https://webgate.ec.europa.eu/rasff-window/backend/public/notification/view/id/${id}/`, { signal: AbortSignal.timeout(25000) })).json(); res.setHeader('Cache-Control', 's-maxage=86400'); return res.status(x && x.id ? 200 : 404).json({ record: x && x.id ? x : null, link: `https://webgate.ec.europa.eu/rasff-window/screen/notification/${id}` }); } catch (e) { return res.status(502).json({ error: String(e) }); }
+  }
   const q = String(req.query.q || '').replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 40);
   const page = Math.max(1, Math.min(2000, parseInt(req.query.page || '1', 10) || 1));
   const url = 'https://webgate.ec.europa.eu/rasff-window/backend/public/notification/search/consolidated/';
