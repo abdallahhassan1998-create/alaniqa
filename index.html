@@ -101,11 +101,11 @@ details.ch .share i{display:block;height:100%;background:linear-gradient(90deg,#
 .rq{margin:10px 0}.rqh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rqh .mut{margin-inline-start:auto;font-size:12.5px}.rqm{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
 @media(max-width:700px){.row2,.row3{grid-template-columns:1fr}.cta{flex-direction:column;align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:900px){.side{display:none}.g4,.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.side{display:none}.side.open{display:block;position:fixed;top:52px;bottom:0;inset-inline-start:0;width:min(280px,82vw);z-index:30;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}.g4,.g3{grid-template-columns:1fr 1fr}}
 body:not(.admin) .note,body:not(.admin) .tag,body:not(.admin) .soon,body:not(.admin) .src,body:not(.admin) .nav em,body:not(.admin) .plan,body:not(.admin) .dev{display:none!important}
 </style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%233b82f6%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22%3E%D8%A3%3C/text%3E%3C/svg%3E"></head><body>
 <div class="top">
-  <div class="ico">☰</div>
+  <div class="ico" role="button" aria-label="القائمة" style="cursor:pointer" onclick="sideToggle()">☰</div>
   <div class="brand">الأنيقة</div>
   <div class="sw"><b class="on" onclick="location.hash='#home'" style="cursor:pointer">البيانات</b><b onclick="location.hash='#book'" style="cursor:pointer">التداول</b></div>
   <div class="sp"></div>
@@ -146,7 +146,10 @@ const DN=new Intl.DisplayNames(['ar'],{type:'region'});let NM={};fetch('/data/na
 const NAR={"Caribbean, nes": "الكاريبي (أخرى)", "Eastern Europe, nes": "أوروبا الشرقية (أخرى)", "Northern Africa, nes": "شمال أفريقيا (أخرى)", "Kosovo": "كوسوفو", "Other Asia, nes": "آسيا (أخرى)", "Oceania, nes": "أوقيانوسيا (أخرى)", "Other Europe, nes": "أوروبا (أخرى)", "Other Africa, nes": "أفريقيا (أخرى)", "Rest of America, nes": "الأمريكتان (أخرى)", "North America and Central America, nes": "أمريكا الشمالية والوسطى (أخرى)", "Europe EFTA, nes": "رابطة التجارة الحرة الأوروبية (أخرى)", "Western Asia, nes": "غرب آسيا (أخرى)", "Areas, nes": "مناطق غير محددة", "Bunkers": "تزويد السفن بالوقود", "Free Zones": "المناطق الحرة", "Special Categories": "فئات خاصة", "Channel Islands ": "جزر القنال", "CACM, nes": "السوق المشتركة لأمريكا الوسطى", "LAIA, nes": "رابطة تكامل أمريكا اللاتينية", "Africa CAMEU region, nes": "وسط أفريقيا (أخرى)"};const N=c=>{if(c==0)return 'العالم';const x=NM[c];if(!x)return c;if(NAR[x[1]])return NAR[x[1]];try{if(x[0]&&x[0].length==2){const n=DN.of(x[0]);if(n&&n!==x[0])return n}}catch(e){}return x[1]};
 const TRADE=[['request','✚','اطلب منتجًا'],['requests','☰','طلبات الشراء'],['cost','⚖','حاسبة التكلفة الواصلة'],['ready','✓','جاهزية الاستيراد والتصدير'],['importreq','▤','متطلبات الاستيراد']];
 function side(cur){let h='<div class="grp">التجارة</div>'+TRADE.map(([k,i,a])=>`<div class="nav ${cur==k?'on':''}" onclick="go('${k}')"><span class="n">${i}</span>${a}</div>`).join('')+'<div class="grp">البيانات</div>';SECTIONS.forEach(([k,i,a,e])=>{h+=`<div class="nav ${cur==k?'on':''}" onclick="go('${k}')"><span class="n">${i}</span>${a}${(k=='market'||k=='reg')?'<span class="tag">يعمل</span>':''}</div>`});h+='<div class="grp">الحساب</div>';ACC.forEach(([k,i,a])=>h+=`<div class="nav ${cur==k?'on':''}" onclick="go('${k}')"><span class="n">${i}</span>${a}</div>`);h+='<div class="plan"><b>تجريبي</b><br><span class="mut">كل الأرقام مسحوبة آليًا من مصادرها الرسمية</span></div>';document.getElementById('side').innerHTML=h}
-function go(p){location.hash='#'+p}
+function go(p){location.hash='#'+p;sideClose()}
+function sideToggle(){const s=document.getElementById('side');if(!s)return;if(innerWidth<=900){s.classList.toggle('open')}}
+function sideClose(){const s=document.getElementById('side');if(s)s.classList.remove('open')}
+document.addEventListener('click',e=>{const s=document.getElementById('side');if(s&&s.classList.contains('open')&&!s.contains(e.target)&&!e.target.closest('.ico'))sideClose()});
 function src(u,label){return `<a class="src" href="${u}" target="_blank" rel="noopener">⛬ المصدر: ${label||'الأمم المتحدة — UN Comtrade'} ↗</a>`}
 function agg(rows,key){const m={};rows.forEach(r=>{const k=r[key];if(!m[k])m[k]={v:0,w:0,e:false};m[k].v+=r.primaryValue||0;m[k].w+=r.netWgt||0;if(r.isNetWgtEstimated)m[k].e=true});return Object.entries(m).map(([k,o])=>({c:+k,v:o.v,w:o.w,e:o.e})).sort((a,b)=>b.v-a.v)}
 function ppt(v,w){return w>0?v/(w/1000):null}
@@ -757,7 +760,7 @@ function render(){const parts=(location.hash.replace('#','')||'home').split('-')
  else if(s=='forecast')h=forecastPage();
  else if(s=='mfg')h=mfgPage(parts[1]);
  else if(s=='tx')h=txPage(parts[1],parts[2]);
- else if(s=='news')h=newsPage();
+ else if(s=='news'&&/admin=1/.test(location.search))h=newsPage();
  else if(s=='login'||s=='register')h=loginPage(s=='register',parts[1]);
  else if(s=='profile')h=profilePage();
  else if(s=='book')h=bookPage(parts[1]);
