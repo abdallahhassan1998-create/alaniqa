@@ -150,6 +150,7 @@ async function tariff() {
   fs.copyFileSync('data/knowledge.json', 'public/data/knowledge.json');
   fs.copyFileSync('data/import-req.json', 'public/data/import-req.json');
   await require('./wb.js')();
+  await require('./fpma.js')();
   await tariff();
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
   // التحديث من المصدر فقط عند DATA_REFRESH=1، وإلا نسخ من الموقع المنشور
