@@ -141,6 +141,15 @@ async def pages():
                     errs.clear(); await pg.evaluate(f"go('{k}')"); await pg.wait_for_timeout(2500)
                     ln = await pg.evaluate("(document.querySelector('#main').innerText||'').trim().length")
                     rec('nav', h, not errs and ln > 50, f'نص {ln} · أخطاء {errs[:1]}')
+            if mob:
+                await pg.goto(SITE + '/#home'); await pg.wait_for_timeout(2500)
+                n = await pg.evaluate("document.querySelectorAll('#side .nav').length")
+                for i in range(n):
+                    if not await pg.evaluate("document.getElementById('side').classList.contains('open')"):
+                        await pg.tap('.top .ico'); await pg.wait_for_timeout(400)
+                    it = (await pg.query_selector_all('#side .nav'))[i]; lab = (await it.inner_text()).strip(); await it.tap(); await pg.wait_for_timeout(1500)
+                    st = await pg.evaluate("[location.hash,document.getElementById('side').classList.contains('open'),(document.querySelector('#main').innerText||'').trim().length]")
+                    rec('menu-mobile', lab, not st[1] and st[2] > 25, st)
             await ctx.close()
         await b.close()
 
