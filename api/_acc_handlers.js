@@ -1,0 +1,46 @@
+const crypto = require('crypto');
+const { body, clean } = require('./_store');
+const A = require('./_auth');
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+async function auth(req, res) {
+  if (!process.env.AUTH_SECRET) return res.status(503).json({ error: 'auth' });
+  const act = String(req.query.a || '');
+  if (req.method === 'GET' && act === 'me') { const u = await A.user(req); res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ user: A.pub(u) }); }
+  if (req.method !== 'POST' || !/application\/json/.test(req.headers['content-type'] || '')) return res.status(405).json({ error: 'method' });
+  if (act === 'logout') { res.setHeader('Set-Cookie', 'alq_s=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'); return res.status(200).json({ ok: true }); }
+  const b = await body(req); const email = clean(b.email, 120).toLowerCase(); const pw = String(b.password || '');
+  if (!EMAIL.test(email)) return res.status(400).json({ error: 'invalid', fields: ['email'] });
+  if (pw.length < 8 || pw.length > 128) return res.status(400).json({ error: 'invalid', fields: ['password'] });
+  const id = A.hid(email); const u = await A.readJSON(`users/${id}.json`);
+  if (act === 'register') {
+    if (u) return res.status(409).json({ error: 'invalid', fields: ['exists'] });
+    const name = clean(b.name, 80), company = clean(b.company, 120); if (name.length < 2) return res.status(400).json({ error: 'invalid', fields: ['name'] });
+    const salt = crypto.randomBytes(16).toString('hex'); const nu = { id, email, name, company, org: id, role: 'owner', salt, pw: await A.scrypt(pw, salt), created: new Date().toISOString() };
+    await A.writeJSON(`users/${id}.json`, nu); res.setHeader('Set-Cookie', A.makeCookie(id)); return res.status(200).json({ user: A.pub(nu) });
+  }
+  if (act === 'login') {
+    if (!u) { await A.scrypt(pw, 'x'); return res.status(401).json({ error: 'invalid', fields: ['login'] }); }
+    const h = await A.scrypt(pw, u.salt); if (!crypto.timingSafeEqual(Buffer.from(h), Buffer.from(u.pw))) return res.status(401).json({ error: 'invalid', fields: ['login'] });
+    res.setHeader('Set-Cookie', A.makeCookie(id)); return res.status(200).json({ user: A.pub(u) });
+  }
+  return res.status(400).json({ error: 'action' });
+}
+// إدارة الأعمال (المشتريات، المخزون، المبيعات، المدفوعات): مجموعة سجلات لكل منشأة
+const COLS = ['vendors', 'orfq', 'po', 'contracts', 'items', 'locations', 'moves', 'counts', 'so', 'customers', 'invoices', 'bills', 'payments', 'catalog', 'follows'];
+async function book(req, res) {
+  const u = await A.user(req); if (!u) return res.status(401).json({ error: 'login' });
+  const c = String(req.query.c || ''); if (!COLS.includes(c)) return res.status(400).json({ error: 'collection' });
+  const path = `book/${u.org}/${c}.json`; res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET') return res.status(200).json({ items: (await A.readJSON(path)) || [] });
+  if (!/application\/json/.test(req.headers['content-type'] || '')) return res.status(415).json({ error: 'type' });
+  const b = await body(req); let L = (await A.readJSON(path)) || [];
+  if (req.method === 'POST') {
+    const it = {}; for (const [k, v] of Object.entries(b.item || {}).slice(0, 40)) it[clean(k, 30)] = typeof v === 'number' ? v : clean(v, 1000);
+    if (it.id) { const i = L.findIndex(x => x.id === it.id); if (i < 0) return res.status(404).json({ error: 'nf' }); L[i] = { ...L[i], ...it, updated: new Date().toISOString(), by: u.name }; }
+    else { it.id = c.toUpperCase().slice(0, 3) + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase(); it.created = new Date().toISOString(); it.by = u.name; L.unshift(it); if (L.length > 5000) L = L.slice(0, 5000); }
+    await A.writeJSON(path, L); return res.status(200).json({ ok: true, items: L });
+  }
+  if (req.method === 'DELETE') { L = L.filter(x => x.id !== String(b.id || '')); await A.writeJSON(path, L); return res.status(200).json({ ok: true, items: L }); }
+  return res.status(405).json({ error: 'method' });
+}
+module.exports = { auth, book };
