@@ -127,11 +127,26 @@ async function monthly(refresh) {
   if (!(await monthlySource(codes))) { console.log('monthly source failed'); if (!refresh || !(await monthlyMirror(codes))) console.log('NO MONTHLY DATA'); }
 }
 
+// التعرفة الجمركية الأردنية (MFN) لكل منتج HS6 من قاعدة WITS/TRAINS التابعة للبنك الدولي، كما أبلغ بها الأردن
+async function tariff() {
+  for (const y of [2025, 2024, 2023]) {
+    const url = `https://wits.worldbank.org/API/V1/SDMX/V21/datasource/TRN/reporter/400/partner/000/product/all/year/${y}/datatype/reported`;
+    try {
+      const x = await (await fetch(url, { signal: AbortSignal.timeout(120000) })).text();
+      const r = {}; const re = /<Series [^>]*PRODUCTCODE="(\d+)"[^>]*>\s*<Obs [^>]*OBS_VALUE="([\d.]+)"[^>]*MIN_RATE="([\d.]+)"[^>]*MAX_RATE="([\d.]+)"/g; let m;
+      while ((m = re.exec(x))) r[m[1]] = [+m[2], +m[3], +m[4]];
+      if (Object.keys(r).length > 1000) { fs.writeFileSync('public/data/tariff.json', JSON.stringify({ year: y, fetchedAt: new Date().toISOString(), src: url, r })); console.log('tariff', y, Object.keys(r).length); return; }
+    } catch (e) { console.log('tariff err', y, String(e)); }
+  }
+  try { const t = await (await fetch(LIVE + 'tariff.json')).text(); JSON.parse(t); fs.writeFileSync('public/data/tariff.json', t); console.log('tariff mirrored'); } catch (e) { console.log('NO TARIFF'); }
+}
+
 (async () => {
   fs.mkdirSync('public/data', { recursive: true });
   let html = fs.readFileSync('index.html', 'utf8');
   if (fs.existsSync('patch.json')) for (const [a, b] of JSON.parse(fs.readFileSync('patch.json', 'utf8'))) html = html.split(a).join(b);
   fs.writeFileSync('public/index.html', html);
+  await tariff();
   try { const r = await fetch('https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'); const j = await r.json(); const o = {}; for (const x of j.results || []) o[x.PartnerCode] = [x.PartnerCodeIsoAlpha2 || '', x.PartnerDesc || '']; fs.writeFileSync('public/data/names.json', JSON.stringify(o)); } catch (e) { console.log('names failed') }
   // التحديث من المصدر فقط عند DATA_REFRESH=1، وإلا نسخ من الموقع المنشور
   // التحديث من المصدر: بمتغير DATA_REFRESH=1، أو تلقائيًا إذا مرّ على آخر جلب أكثر من 20 ساعة (التحديث اليومي)
